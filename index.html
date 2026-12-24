@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Paperwork Rescue</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#172033;font-family:Arial,sans-serif}
+header{background:#101827;color:white;padding:25px 20px 30px}
+.brand{font-size:13px;letter-spacing:2px;color:#9db5d5;font-weight:bold}
+header h1{font-size:27px;margin:18px 0 7px}
+header p{color:#c5d0df;font-size:14px;margin:0}
+main{padding:20px;max-width:850px;margin:auto}
+.welcome{font-size:20px;font-weight:bold;margin:5px 0}
+.sub{color:#718096;font-size:13px;margin-bottom:20px}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border:1px solid #e5eaf1;border-radius:14px;padding:17px}
+.card small{color:#718096;font-size:12px}
+.number{font-size:27px;font-weight:bold;margin-top:10px}
+.section{font-size:17px;font-weight:bold;margin:27px 0 13px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.action{background:white;border:1px solid #e5eaf1;border-radius:12px;padding:16px;text-align:left;font-size:14px;color:#172033}
+.action span{display:block;font-size:23px;margin-bottom:9px}
+.task{background:white;padding:16px;border-radius:12px;margin-bottom:10px;border:1px solid #e5eaf1}
+.task small{color:#718096}
+button{cursor:pointer}
+.primary{background:#2456a6;color:white;border:0;padding:13px 17px;border-radius:9px;font-weight:bold}
+footer{text-align:center;padding:30px;color:#8792a2;font-size:12px}
+@media(min-width:600px){.summary{grid-template-columns:repeat(4,1fr)}.actions{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PAPERWORK RESCUE</div>
+  <h1>Your Life. Your Documents. Your Deadlines.</h1>
+  <p>Your personal paperwork command center.</p>
+</header>
+
+<main>
+  <div class="welcome">Welcome back!</div>
+  <div class="sub">Stay organized. Stay ahead. Stay in control.</div>
+
+  <div class="summary">
+    <div class="card"><small>Total Documents</small><div class="number" id="docs">0</div></div>
+    <div class="card"><small>Upcoming Deadlines</small><div class="number" id="deadlines">0</div></div>
+    <div class="card"><small>Pending Tasks</small><div class="number" id="pending">0</div></div>
+    <div class="card"><small>Completed Tasks</small><div class="number" id="completed">0</div></div>
+  </div>
+
+  <div class="section">Quick Actions</div>
+  <div class="actions">
+    <button class="action" onclick="addDocument()"><span>📁</span>Add Document</button>
+    <button class="action" onclick="addDeadline()"><span>📅</span>Add Deadline</button>
+    <button class="action" onclick="addTask()"><span>✓</span>Add Task</button>
+    <button class="action" onclick="showBackup()"><span>🛡️</span>Data Backup</button>
+  </div>
+
+  <div class="section">Your Documents</div>
+  <div id="documentList">
+    <div class="task">No documents added yet.<br><small>Your saved documents will appear here.</small></div>
+  </div>
+
+  <div class="section">Upcoming Deadlines</div>
+  <div id="deadlineList">
+    <div class="task">No upcoming deadlines.<br><small>Add a deadline to stay on track.</small></div>
+  </div>
+
+  <div class="section">My Tasks</div>
+  <div id="taskList">
+    <div class="task">No pending tasks.<br><small>Your personal checklist will appear here.</small></div>
+  </div>
+</main>
+
+<footer>Paperwork Rescue · Your information, your control.</footer>
+
+<script>
+let documents = [];
+let deadlines = [];
+let tasks = [];
+
+function update(){
+ document.getElementById("docs").textContent=documents.length;
+ document.getElementById("deadlines").textContent=deadlines.length;
+ document.getElementById("pending").textContent=tasks.filter(t=>!t.done).length;
+ document.getElementById("completed").textContent=tasks.filter(t=>t.done).length;
+
+ document.getElementById("documentList").innerHTML=documents.length?
+ documents.map(d=>`<div class="task">📁 ${d}</div>`).join(""):'<div class="task">No documents added yet.</div>';
+
+ document.getElementById("deadlineList").innerHTML=deadlines.length?
+ deadlines.map(d=>`<div class="task">📅 ${d.name}<br><small>${d.date}</small></div>`).join(""):'<div class="task">No upcoming deadlines.</div>';
+
+ document.getElementById("taskList").innerHTML=tasks.length?
+ tasks.map((t,i)=>`<div class="task"><label><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})"> ${t.name}</label></div>`).join(""):'<div class="task">No pending tasks.</div>';
+}
+
+function addDocument(){
+ let name=prompt("Enter document name:");
+ if(name&&name.trim()){documents.push(name.trim());update();}
+}
+function addDeadline(){
+ let name=prompt("What is the deadline for?");
+ if(!name)return;
+ let date=prompt("Enter date (example: 2027-01-15):");
+ if(date){deadlines.push({name,date});update();}
+}
+function addTask(){
+ let name=prompt("Enter your task:");
+ if(name&&name.trim()){tasks.push({name:name.trim(),done:false});update();}
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;update();}
+function showBackup(){
+ let backup=JSON.stringify({documents,deadlines,tasks},null,2);
+ let blob=new Blob([backup],{type:"application/json"});
+ let url=URL.createObjectURL(blob);
+ let a=document.createElement("a");
+ a.href=url;a.download="paperwork-rescue-backup.json";
+ a.click();URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
